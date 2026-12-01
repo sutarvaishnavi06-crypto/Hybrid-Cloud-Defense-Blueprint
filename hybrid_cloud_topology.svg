@@ -1,0 +1,322 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%">
+  <defs>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: bold; fill: #ffffff; }
+      .zone-header { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; }
+      .box-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: bold; }
+      .sub-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #475569; }
+      .conn-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; fill: #0f172a; }
+      .flow-arrow { stroke-width: 2.5; fill: none; stroke-linecap: round; }
+    </style>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ef4444" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#3b82f6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#06b6d4" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#10b981" />
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.1" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="#0f172a" />
+
+  <!-- Title Banner -->
+  <rect x="30" y="20" width="1540" height="55" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+  <text x="50" y="55" class="title">Hybrid Cloud Layered Defense Blueprint — Network Topology &amp; Sensor Placement</text>
+  <text x="1250" y="54" font-family="'Segoe UI', Arial, sans-serif" font-size="12" fill="#94a3b8">NIST SP 800-53 / CIS Controls v8</text>
+
+  <!-- 1. PUBLIC INTERNET ZONE -->
+  <g transform="translate(30, 95)">
+    <rect width="210" height="870" rx="10" fill="#1e1e2d" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4" />
+    <rect width="210" height="35" rx="8" fill="#ef4444" opacity="0.2" />
+    <text x="15" y="24" class="zone-header" fill="#f87171">Untrusted Public Internet</text>
+    
+    <!-- External Threats Node -->
+    <g transform="translate(15, 60)" filter="url(#shadow)">
+      <rect width="180" height="90" rx="8" fill="#2d1515" stroke="#ef4444" stroke-width="1.5" />
+      <text x="20" y="35" class="box-label" fill="#fca5a5">External Threat Actors</text>
+      <text x="20" y="55" class="sub-label" fill="#f87171">• Zero-Day Exploits / CVEs</text>
+      <text x="20" y="70" class="sub-label" fill="#f87171">• Phishing Campaigns</text>
+    </g>
+
+    <!-- Legitimate Remote Users -->
+    <g transform="translate(15, 230)" filter="url(#shadow)">
+      <rect width="180" height="90" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+      <text x="20" y="35" class="box-label" fill="#cbd5e1">Public Clients &amp; Users</text>
+      <text x="20" y="55" class="sub-label" fill="#94a3b8">• HTTPS Web Users</text>
+      <text x="20" y="70" class="sub-label" fill="#94a3b8">• External Inbound Mail</text>
+    </g>
+
+    <!-- External C2 Servers -->
+    <g transform="translate(15, 500)" filter="url(#shadow)">
+      <rect width="180" height="90" rx="8" fill="#2d1515" stroke="#ef4444" stroke-width="1.5" />
+      <text x="20" y="35" class="box-label" fill="#fca5a5">Command &amp; Control (C2)</text>
+      <text x="20" y="55" class="sub-label" fill="#f87171">• Ransomware Exfiltration</text>
+      <text x="20" y="70" class="sub-label" fill="#f87171">• Botnet Beaconing Drop</text>
+    </g>
+  </g>
+
+  <!-- 2. ON-PREMISES DATA CENTER ZONE -->
+  <g transform="translate(270, 95)">
+    <rect width="630" height="870" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5" />
+    <rect width="630" height="35" rx="8" fill="#3b82f6" opacity="0.2" />
+    <text x="20" y="24" class="zone-header" fill="#60a5fa">On-Premises Enterprise Data Center (10.0.0.0/16)</text>
+
+    <!-- Edge NGFW / Inline NIPS -->
+    <g transform="translate(20, 50)" filter="url(#shadow)">
+      <rect width="590" height="65" rx="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="2" />
+      <text x="20" y="28" class="box-label" fill="#fee2e2">Edge Next-Generation Firewall (NGFW) &amp; Inline NIPS (Sensor 1)</text>
+      <text x="20" y="48" class="sub-label" fill="#fca5a5">Stateful L4 Inspection • TLS Decryption • DoS Mitigation • Rules: EDGE-01 to EDGE-06</text>
+    </g>
+
+    <!-- DMZ Subnet -->
+    <g transform="translate(20, 135)">
+      <rect width="590" height="150" rx="8" fill="#1e1e24" stroke="#f59e0b" stroke-width="1.2" />
+      <rect width="590" height="26" rx="6" fill="#f59e0b" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#fbbf24">Demilitarized Zone (DMZ Subnet - 10.0.1.0/24)</text>
+
+      <!-- WAF / Reverse Proxy -->
+      <g transform="translate(15, 38)">
+        <rect width="170" height="95" rx="6" fill="#2d2415" stroke="#f59e0b" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#fde68a">WAF &amp; Reverse Proxy</text>
+        <text x="12" y="45" class="sub-label" fill="#fbbf24">IP: 10.0.1.10</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• Inbound SSL Offload</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• OWASP Core Rules</text>
+      </g>
+
+      <!-- Mail Gateway -->
+      <g transform="translate(205, 38)">
+        <rect width="180" height="95" rx="6" fill="#2d2415" stroke="#f59e0b" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#fde68a">Secure Mail Gateway</text>
+        <text x="12" y="45" class="sub-label" fill="#fbbf24">IP: 10.0.1.25</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• SPF / DKIM / DMARC</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• Attachment Sandboxing</text>
+      </g>
+
+      <!-- DMZ DNS -->
+      <g transform="translate(405, 38)">
+        <rect width="170" height="95" rx="6" fill="#2d2415" stroke="#f59e0b" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#fde68a">Internal DMZ DNS</text>
+        <text x="12" y="45" class="sub-label" fill="#fbbf24">IP: 10.0.1.5</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• DNS Sinkholing</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• DoH Protocol Blocker</text>
+      </g>
+    </g>
+
+    <!-- Internal Inter-Zone Firewall -->
+    <g transform="translate(20, 305)" filter="url(#shadow)">
+      <rect width="590" height="50" rx="6" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2" />
+      <text x="20" y="24" class="box-label" fill="#dbeafe">Internal Inter-Zone Firewall + Zeek Core SPAN Tap (Sensor 2)</text>
+      <text x="20" y="40" class="sub-label" fill="#93c5fd">Zero-Trust Isolation • No Direct DMZ-to-DB Routes • Rules: INT-01 to INT-06</text>
+    </g>
+
+    <!-- Internal Workstation Subnet & App Subnet Grid -->
+    <g transform="translate(20, 375)">
+      <!-- Corporate Workstation Subnet -->
+      <rect width="285" height="150" rx="8" fill="#13231b" stroke="#10b981" stroke-width="1.2" />
+      <rect width="285" height="26" rx="6" fill="#10b981" opacity="0.2" />
+      <text x="12" y="18" class="zone-header" fill="#34d399">Corporate Workstations (10.0.10.0/24)</text>
+
+      <g transform="translate(15, 38)">
+        <rect width="255" height="95" rx="6" fill="#1b382b" stroke="#10b981" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#a7f3d0">Corporate Endpoints &amp; VDI</text>
+        <text x="12" y="45" class="sub-label" fill="#6ee7b7">IP Range: 10.0.10.50 - 200</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• EDR / NGAV Heuristic Agent</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• Memory Exploit Protection</text>
+      </g>
+    </g>
+
+    <!-- Application Subnet -->
+    <g transform="translate(325, 375)">
+      <rect width="285" height="150" rx="8" fill="#13231b" stroke="#10b981" stroke-width="1.2" />
+      <rect width="285" height="26" rx="6" fill="#10b981" opacity="0.2" />
+      <text x="12" y="18" class="zone-header" fill="#34d399">Internal App Tier (10.0.20.0/24)</text>
+
+      <g transform="translate(15, 38)">
+        <rect width="255" height="95" rx="6" fill="#1b382b" stroke="#10b981" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#a7f3d0">ERP &amp; Internal Microservices</text>
+        <text x="12" y="45" class="sub-label" fill="#6ee7b7">IP Range: 10.0.20.50 - 60</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• Wazuh HIDS Syscall Monitor</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• Authenticated mTLS Ingress</text>
+      </g>
+    </g>
+
+    <!-- Database Subnet -->
+    <g transform="translate(20, 545)">
+      <rect width="590" height="140" rx="8" fill="#2d1515" stroke="#ef4444" stroke-width="1.2" />
+      <rect width="590" height="26" rx="6" fill="#ef4444" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#f87171">Isolated Secure Database Subnet (10.0.30.0/24)</text>
+
+      <g transform="translate(60, 38)">
+        <rect width="470" height="85" rx="6" fill="#451a1a" stroke="#ef4444" stroke-width="1.5" />
+        <text x="25" y="28" class="box-label" fill="#fca5a5">Production Database Cluster (PostgreSQL Primary - 10.0.30.100)</text>
+        <text x="25" y="50" class="sub-label" fill="#fca5a5">• Strict Connection Pool Whitelist • Host-level FIM on DB Config &amp; Tables</text>
+        <text x="25" y="68" class="sub-label" fill="#cbd5e1">• TLS 1.3 Transport • Ingress only from App Subnet (5432) &amp; Bastion (22)</text>
+      </g>
+    </g>
+
+    <!-- Dedicated Management Subnet -->
+    <g transform="translate(20, 705)">
+      <rect width="590" height="145" rx="8" fill="#20152d" stroke="#8b5cf6" stroke-width="1.2" />
+      <rect width="590" height="26" rx="6" fill="#8b5cf6" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#c084fc">Dedicated Management Subnet (OOBM - 10.0.99.0/24)</text>
+
+      <!-- Bastion -->
+      <g transform="translate(15, 38)">
+        <rect width="265" height="90" rx="6" fill="#2e1a47" stroke="#8b5cf6" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#e9d5ff">Privileged Bastion / Jumpbox</text>
+        <text x="12" y="45" class="sub-label" fill="#c084fc">IP: 10.0.99.10</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• MFA Enforcement / Session Record</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• Centralized SSH &amp; RDP Proxy</text>
+      </g>
+
+      <!-- SIEM & Sandbox -->
+      <g transform="translate(305, 38)">
+        <rect width="270" height="90" rx="6" fill="#2e1a47" stroke="#8b5cf6" stroke-width="1" />
+        <text x="12" y="25" class="box-label" fill="#e9d5ff">SIEM &amp; Zero-Day Sandbox</text>
+        <text x="12" y="45" class="sub-label" fill="#c084fc">IP: 10.0.99.50</text>
+        <text x="12" y="65" class="sub-label" fill="#cbd5e1">• Dynamic Hypervisor Detonation</text>
+        <text x="12" y="80" class="sub-label" fill="#cbd5e1">• Real-Time IOC Feed Generator</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- 3. HYBRID INTERCONNECT TRANSIT PIPELINE -->
+  <g transform="translate(920, 340)">
+    <rect width="140" height="380" rx="8" fill="#082f49" stroke="#06b6d4" stroke-width="2" />
+    <rect width="140" height="30" rx="6" fill="#06b6d4" opacity="0.2" />
+    <text x="12" y="20" class="zone-header" font-size="12" fill="#22d3ee">Hybrid Interconnect</text>
+    <text x="15" y="45" class="sub-label" fill="#67e8f9">IPsec over DirectConnect</text>
+    <text x="25" y="60" class="sub-label" fill="#67e8f9">(10.255.0.0/30)</text>
+
+    <!-- Inter-Cloud IPS Sensor -->
+    <g transform="translate(10, 100)">
+      <rect width="120" height="95" rx="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5" />
+      <text x="8" y="25" class="box-label" font-size="11" fill="#fca5a5">Transit NIPS</text>
+      <text x="8" y="40" class="sub-label" font-size="10" fill="#f87171">(Sensor 3 - Suricata)</text>
+      <text x="8" y="60" class="sub-label" font-size="9" fill="#cbd5e1">• Blocks SMB/RPC</text>
+      <text x="8" y="75" class="sub-label" font-size="9" fill="#cbd5e1">• Intercepts Pivots</text>
+      <text x="8" y="88" class="sub-label" font-size="9" fill="#cbd5e1">• Rules HYB-01..05</text>
+    </g>
+
+    <!-- Cloud Gateway Attachment -->
+    <g transform="translate(10, 240)">
+      <rect width="120" height="85" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1" />
+      <text x="8" y="25" class="box-label" font-size="11" fill="#bae6fd">Transit Gateway</text>
+      <text x="8" y="45" class="sub-label" font-size="10" fill="#7dd3fc">• Route Filtering</text>
+      <text x="8" y="60" class="sub-label" font-size="9" fill="#cbd5e1">• AES-256 Tunnel</text>
+      <text x="8" y="75" class="sub-label" font-size="9" fill="#cbd5e1">• VPC Attacher</text>
+    </g>
+  </g>
+
+  <!-- 4. CLOUD VPC ZONE (AWS / Azure) -->
+  <g transform="translate(1080, 95)">
+    <rect width="490" height="870" rx="10" fill="#0f172a" stroke="#a855f7" stroke-width="1.5" />
+    <rect width="490" height="35" rx="8" fill="#a855f7" opacity="0.2" />
+    <text x="20" y="24" class="zone-header" fill="#c084fc">Enterprise Cloud VPC (172.16.0.0/16)</text>
+
+    <!-- Cloud Public Ingress DMZ -->
+    <g transform="translate(20, 50)">
+      <rect width="450" height="135" rx="8" fill="#2d2415" stroke="#f59e0b" stroke-width="1.2" />
+      <rect width="450" height="26" rx="6" fill="#f59e0b" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#fbbf24">Cloud Ingress Subnet / DMZ (172.16.1.0/24)</text>
+
+      <g transform="translate(15, 38)">
+        <rect width="420" height="80" rx="6" fill="#3d301b" stroke="#f59e0b" stroke-width="1" />
+        <text x="15" y="25" class="box-label" fill="#fde68a">Cloud WAF &amp; Application Load Balancer (ALB)</text>
+        <text x="15" y="45" class="sub-label" fill="#fbbf24">IP: 172.16.1.10 • SG: sg-cloud-alb</text>
+        <text x="15" y="65" class="sub-label" fill="#cbd5e1">• VPC Traffic Mirroring to Cloud NIDS (Sensor 4) • TLS 1.3 Termination</text>
+      </g>
+    </g>
+
+    <!-- Cloud Private Compute Subnet -->
+    <g transform="translate(20, 205)">
+      <rect width="450" height="180" rx="8" fill="#13231b" stroke="#10b981" stroke-width="1.2" />
+      <rect width="450" height="26" rx="6" fill="#10b981" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#34d399">Cloud Private Application Subnet (172.16.10.0/24)</text>
+
+      <g transform="translate(15, 38)">
+        <rect width="420" height="125" rx="6" fill="#1b382b" stroke="#10b981" stroke-width="1" />
+        <text x="15" y="25" class="box-label" fill="#a7f3d0">Microservices, Containers &amp; EC2 Compute</text>
+        <text x="15" y="45" class="sub-label" fill="#6ee7b7">IP Range: 172.16.10.50 - 100 • SG: sg-cloud-app-tier</text>
+        <text x="15" y="65" class="sub-label" fill="#cbd5e1">• Cilium eBPF Network Security Policies &amp; Micro-segmentation</text>
+        <text x="15" y="85" class="sub-label" fill="#cbd5e1">• IMDSv2 Enforced (Hop Limit = 1) - Neutralizes SSRF Credential Theft</text>
+        <text x="15" y="105" class="sub-label" fill="#cbd5e1">• Wazuh HIDS &amp; EDR Container Sensor Installed</text>
+      </g>
+    </g>
+
+    <!-- Cloud Database Subnet -->
+    <g transform="translate(20, 405)">
+      <rect width="450" height="175" rx="8" fill="#2d1515" stroke="#ef4444" stroke-width="1.2" />
+      <rect width="450" height="26" rx="6" fill="#ef4444" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#f87171">Cloud Database Subnet (172.16.20.0/24)</text>
+
+      <g transform="translate(15, 38)">
+        <rect width="420" height="120" rx="6" fill="#451a1a" stroke="#ef4444" stroke-width="1.5" />
+        <text x="15" y="25" class="box-label" fill="#fca5a5">Managed Cloud Database Replica (RDS / Aurora)</text>
+        <text x="15" y="45" class="sub-label" fill="#f87171">IP: 172.16.20.50 • SG: sg-cloud-db-tier</text>
+        <text x="15" y="65" class="sub-label" fill="#cbd5e1">• Zero Public Routing • Direct Egress Prohibited</text>
+        <text x="15" y="85" class="sub-label" fill="#cbd5e1">• Ingress from Cloud App SG (5432) &amp; On-Prem DB (5432)</text>
+        <text x="15" y="105" class="sub-label" fill="#cbd5e1">• KMS Customer-Managed Key Encryption at Rest</text>
+      </g>
+    </g>
+
+    <!-- Cloud Egress / Inspection Subnet -->
+    <g transform="translate(20, 600)">
+      <rect width="450" height="150" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+      <rect width="450" height="26" rx="6" fill="#64748b" opacity="0.2" />
+      <text x="15" y="18" class="zone-header" fill="#94a3b8">Cloud Egress &amp; NAT Inspection (172.16.254.0/24)</text>
+
+      <g transform="translate(15, 38)">
+        <rect width="420" height="95" rx="6" fill="#334155" stroke="#64748b" stroke-width="1" />
+        <text x="15" y="25" class="box-label" fill="#f1f5f9">Outbound NAT Gateway &amp; SSL Egress Filter</text>
+        <text x="15" y="45" class="sub-label" fill="#94a3b8">IP: 172.16.254.10</text>
+        <text x="15" y="65" class="sub-label" fill="#cbd5e1">• Domain Whitelist (FQDN Egress Control)</text>
+        <text x="15" y="80" class="sub-label" fill="#cbd5e1">• AWS GuardDuty Anomaly Detection Active</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- CONNECTING ARROWS & LABELS -->
+  <!-- Internet to Edge NGFW -->
+  <path d="M 240 180 L 290 180" class="flow-arrow" stroke="#ef4444" marker-end="url(#arrow-red)" />
+  <text x="242" y="170" class="conn-label" fill="#f87171">Inbound HTTPS</text>
+
+  <!-- Edge NGFW to DMZ WAF -->
+  <path d="M 370 210 L 370 230" class="flow-arrow" stroke="#f59e0b" marker-end="url(#arrow-red)" />
+
+  <!-- DMZ to Internal FW -->
+  <path d="M 370 325 L 370 400" class="flow-arrow" stroke="#3b82f6" marker-end="url(#arrow-blue)" />
+  <text x="375" y="365" class="conn-label" fill="#60a5fa">mTLS 8443</text>
+
+  <!-- Internal FW to App -->
+  <path d="M 640 450 L 640 470" class="flow-arrow" stroke="#10b981" marker-end="url(#arrow-green)" />
+
+  <!-- App to On-Prem DB -->
+  <path d="M 640 620 L 640 640" class="flow-arrow" stroke="#ef4444" marker-end="url(#arrow-red)" />
+  <text x="645" y="632" class="conn-label" fill="#f87171">PostgreSQL 5432</text>
+
+  <!-- On-Prem DB to Hybrid Interconnect -->
+  <path d="M 880 700 L 920 700 L 920 620 L 930 620" class="flow-arrow" stroke="#06b6d4" marker-end="url(#arrow-teal)" />
+  <text x="865" y="685" class="conn-label" fill="#22d3ee">DB Sync</text>
+
+  <!-- Hybrid Interconnect to Cloud DB -->
+  <path d="M 1060 620 L 1095 620" class="flow-arrow" stroke="#06b6d4" marker-end="url(#arrow-teal)" />
+  <text x="1065" y="610" class="conn-label" fill="#22d3ee">mTLS Sync</text>
+
+  <!-- Cloud Ingress to Cloud App -->
+  <path d="M 1300 235 L 1300 245" class="flow-arrow" stroke="#10b981" marker-end="url(#arrow-green)" />
+
+  <!-- Cloud App to Cloud DB -->
+  <path d="M 1300 425 L 1300 445" class="flow-arrow" stroke="#ef4444" marker-end="url(#arrow-red)" />
+  <text x="1305" y="437" class="conn-label" fill="#f87171">TCP 5432</text>
+
+</svg>

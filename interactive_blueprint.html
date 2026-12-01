@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layered Defense Blueprint for Hybrid Cloud Networks — Interactive Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header .badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.red {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .badge.green {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      background: #273549;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+    th {
+      background: #141e30;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .code-block {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 13px;
+      color: #38bdf8;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    .action-allow {
+      color: #34d399;
+      font-weight: bold;
+    }
+    .action-drop {
+      color: #f87171;
+      font-weight: bold;
+    }
+    .sensor-box {
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 16px;
+    }
+    .sensor-box.red { border-left-color: var(--danger); }
+    .sensor-box.green { border-left-color: var(--success); }
+    .sensor-box.yellow { border-left-color: var(--warning); }
+    .sensor-box.purple { border-left-color: var(--purple); }
+    .sensor-box.cyan { border-left-color: var(--cyan); }
+    .sensor-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .diagram-frame {
+      width: 100%;
+      height: 720px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1><i class="fa-solid fa-shield-halved" style="color: #3b82f6;"></i> Hybrid Cloud Layered Defense Blueprint</h1>
+      <p style="color: #94a3b8; font-size: 14px; margin-top: 6px;">Enterprise Network Security Architecture, Firewall Engineering, Multi-Sensor IDS/IPS &amp; Zero-Day Countermeasures</p>
+    </div>
+    <div class="badges">
+      <span class="badge"><i class="fa-solid fa-lock"></i> Zero Trust Architecture</span>
+      <span class="badge green"><i class="fa-solid fa-check"></i> NIST SP 800-53 Rev 5</span>
+      <span class="badge red"><i class="fa-solid fa-triangle-exclamation"></i> CIS Controls v8</span>
+      <span class="badge"><i class="fa-solid fa-cloud"></i> Hybrid AWS/On-Prem</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-topology')"><i class="fa-solid fa-network-wired"></i> Topology &amp; Diagram</button>
+    <button class="tab-btn" onclick="switchTab('tab-firewall')"><i class="fa-solid fa-fire"></i> Firewall Rule Bases</button>
+    <button class="tab-btn" onclick="switchTab('tab-ids')"><i class="fa-solid fa-radar"></i> IDS/IPS Deployment</button>
+    <button class="tab-btn" onclick="switchTab('tab-malware')"><i class="fa-solid fa-virus-slash"></i> Malware &amp; Sandboxing</button>
+    <button class="tab-btn" onclick="switchTab('tab-risk')"><i class="fa-solid fa-table-list"></i> Threat Model &amp; Risk Table</button>
+  </div>
+
+  <!-- TAB 1: TOPOLOGY & DIAGRAM -->
+  <div id="tab-topology" class="tab-content active">
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-diagram-project" style="color: #38bdf8;"></i>
+        Interactive Network Topology Diagram (SVG &amp; draw.io Compatible)
+      </div>
+      <p style="color: #94a3b8; margin-bottom: 16px; font-size: 14px;">
+        Designed with full segmentation: Perimeter Edge NGFW, DMZ Subnet, Internal App/Corp/DB subnets, Transit Interconnect, and Hybrid Cloud VPC.
+      </p>
+      <iframe src="hybrid_cloud_topology.svg" class="diagram-frame"></iframe>
+      <div style="margin-top: 14px; display: flex; gap: 12px;">
+        <a href="hybrid_cloud_topology.drawio" download class="tab-btn" style="text-decoration: none; display: inline-flex;">
+          <i class="fa-solid fa-download"></i> Download Raw draw.io File (hybrid_cloud_topology.drawio)
+        </a>
+        <a href="hybrid_cloud_topology.svg" target="_blank" class="tab-btn" style="text-decoration: none; display: inline-flex;">
+          <i class="fa-solid fa-up-right-from-square"></i> Open High-Res SVG in Full Window
+        </a>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-server" style="color: #f59e0b;"></i> DMZ Isolation</div>
+        <p style="font-size: 13px; color: #94a3b8;">
+          DMZ (`10.0.1.0/24`) terminates public SSL/TLS. Direct connections from DMZ to the database layer (`10.0.30.0/24`) are strictly dropped by Rule <code>INT-02</code>.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-shield-virus" style="color: #10b981;"></i> Internal Micro-Segmentation</div>
+        <p style="font-size: 13px; color: #94a3b8;">
+          Corporate desktops (`10.0.10.0/24`) cannot directly route to cloud VPC or database servers, neutralizing lateral movement after workstation phishing compromises.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-cloud-arrow-up" style="color: #a855f7;"></i> Cloud VPC Hardening</div>
+        <p style="font-size: 13px; color: #94a3b8;">
+          Containerized cloud apps run with IMDSv2 (Hop Limit = 1), eBPF micro-segmentation, and egress whitelist filtering via NAT gateways.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FIREWALL RULE BASES -->
+  <div id="tab-firewall" class="tab-content">
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-list-check" style="color: #ef4444;"></i> Boundary 1: Perimeter Edge Next-Gen Firewall (NGFW)</div>
+      <p style="font-size: 13px; color: #94a3b8;">Default Policy: <strong>DROP / LOG</strong>. Enforces Layer 4 stateful connection tracking and Layer 7 SSL decryption.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule ID</th>
+              <th>Direction</th>
+              <th>Source</th>
+              <th>Destination</th>
+              <th>Port / Proto</th>
+              <th>L7 App-ID / Profile</th>
+              <th>Action</th>
+              <th>Security Mechanism</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>EDGE-01</strong></td>
+              <td>Inbound</td>
+              <td>Any (Internet)</td>
+              <td>10.0.1.10 (DMZ WAF)</td>
+              <td>TCP 80, 443</td>
+              <td><code>ssl</code>, <code>web-browsing</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>Inbound SSL Decrypt + WAF Inspection</td>
+            </tr>
+            <tr>
+              <td><strong>EDGE-02</strong></td>
+              <td>Inbound</td>
+              <td>Any (Internet)</td>
+              <td>10.0.1.25 (Mail GW)</td>
+              <td>TCP 25, 587</td>
+              <td><code>smtp</code>, <code>starttls</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>Anti-Spam &amp; Rate-Limiting (50 conn/s)</td>
+            </tr>
+            <tr>
+              <td><strong>EDGE-03</strong></td>
+              <td>Inbound</td>
+              <td>Any (Internet)</td>
+              <td>10.0.0.0/16</td>
+              <td>Any</td>
+              <td>Any</td>
+              <td><span class="action-drop">DROP</span></td>
+              <td>Stealth drop; triggers Port Scan Alert</td>
+            </tr>
+            <tr>
+              <td><strong>EDGE-04</strong></td>
+              <td>Outbound</td>
+              <td>10.0.10.0/24 (Corp)</td>
+              <td>Any (Internet)</td>
+              <td>TCP 443</td>
+              <td><code>web-browsing</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>Forward SSL Proxy + Category Whitelist</td>
+            </tr>
+            <tr>
+              <td><strong>EDGE-05</strong></td>
+              <td>Outbound</td>
+              <td>10.0.10.0/24 (Corp)</td>
+              <td>10.0.1.5 (DMZ DNS)</td>
+              <td>UDP/TCP 53</td>
+              <td><code>dns</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>DNS Sinkhole &amp; DoH Tunnel Blocker</td>
+            </tr>
+            <tr>
+              <td><strong>EDGE-06</strong></td>
+              <td>Outbound</td>
+              <td>10.0.0.0/16</td>
+              <td>Any (Internet)</td>
+              <td>Any</td>
+              <td>Any</td>
+              <td><span class="action-drop">DROP</span></td>
+              <td>Catch-all outbound egress denial + SIEM log</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-arrows-split-up-and-left" style="color: #3b82f6;"></i> Boundary 2: Internal Inter-Zone &amp; Transit Rules</div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule ID</th>
+              <th>Source Subnet</th>
+              <th>Destination Subnet</th>
+              <th>Port / Proto</th>
+              <th>L7 Profile</th>
+              <th>Action</th>
+              <th>Zero-Trust Rationale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>INT-01</strong></td>
+              <td>10.0.1.10 (DMZ Proxy)</td>
+              <td>10.0.20.50-60 (App)</td>
+              <td>TCP 8443</td>
+              <td><code>custom-rpc</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>DMZ forwards requests via authenticated mTLS</td>
+            </tr>
+            <tr>
+              <td><strong>INT-02</strong></td>
+              <td>10.0.1.0/24 (DMZ)</td>
+              <td>10.0.30.0/24 (DB)</td>
+              <td>Any</td>
+              <td>Any</td>
+              <td><span class="action-drop">DROP</span></td>
+              <td><strong>Hard Barrier:</strong> Blocks DMZ pivots to database</td>
+            </tr>
+            <tr>
+              <td><strong>INT-03</strong></td>
+              <td>10.0.20.0/24 (App)</td>
+              <td>10.0.30.100 (DB)</td>
+              <td>TCP 5432</td>
+              <td><code>postgresql</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>Database queries restricted to backend App pool</td>
+            </tr>
+            <tr>
+              <td><strong>HYB-01</strong></td>
+              <td>10.0.30.100 (On-Prem DB)</td>
+              <td>172.16.20.50 (Cloud DB)</td>
+              <td>TCP 5432</td>
+              <td><code>postgresql</code></td>
+              <td><span class="action-allow">ALLOW</span></td>
+              <td>Cross-cloud encrypted DB replication stream</td>
+            </tr>
+            <tr>
+              <td><strong>HYB-04</strong></td>
+              <td>172.16.0.0/16 (Cloud)</td>
+              <td>10.0.10.0/24 (Corp Workstations)</td>
+              <td>Any</td>
+              <td>Any</td>
+              <td><span class="action-drop">DROP</span></td>
+              <td>Prevents cloud breaches from accessing user LAN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: IDS/IPS DEPLOYMENT -->
+  <div id="tab-ids" class="tab-content">
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-radar" style="color: #06b6d4;"></i> Hybrid Sensor Placement &amp; Detection Strategy</div>
+      <p style="font-size: 14px; color: #94a3b8; margin-bottom: 20px;">
+        Deploying both Network-based (NIDS/NIPS) and Host-based (HIDS/EDR) sensors resolves the encryption visibility gap and eliminates blind spots across hybrid boundaries.
+      </p>
+
+      <div class="sensor-box red">
+        <div class="sensor-title">Sensor 1: Edge Perimeter NIPS (Inline Suricata)</div>
+        <p style="font-size: 13px; color: #cbd5e1;"><strong>Placement:</strong> Between Edge NGFW and DMZ Core Switch. <strong>Mode:</strong> Inline Active Drop.</p>
+        <p style="font-size: 12px; color: #94a3b8; margin-top: 4px;"><strong>Justification:</strong> Blocks weaponized exploits (Log4j, SQLi, web crawlers, DoS) before packets reach DMZ servers.</p>
+      </div>
+
+      <div class="sensor-box cyan">
+        <div class="sensor-title">Sensor 2: Core East-West Passive NIDS (Zeek / Snort TAP)</div>
+        <p style="font-size: 13px; color: #cbd5e1;"><strong>Placement:</strong> On-Premises Core L3 Switch SPAN/Mirror Port. <strong>Mode:</strong> Passive Out-of-band.</p>
+        <p style="font-size: 12px; color: #94a3b8; margin-top: 4px;"><strong>Justification:</strong> Provides high-speed protocol analysis and metadata extraction (DNS, Kerberos, SMB) with zero latency impact on production workloads.</p>
+      </div>
+
+      <div class="sensor-box yellow">
+        <div class="sensor-title">Sensor 3: Inter-Cloud Transit IPS (Suricata Virtual Gateway)</div>
+        <p style="font-size: 13px; color: #cbd5e1;"><strong>Placement:</strong> Inter-Cloud Transit Gateway (TGW) VPC Route. <strong>Mode:</strong> Inline Active Inspection.</p>
+        <p style="font-size: 12px; color: #94a3b8; margin-top: 4px;"><strong>Justification:</strong> Prevents compromised on-prem machines from pivoting into cloud VPC instances across the IPSec tunnel.</p>
+      </div>
+
+      <div class="sensor-box green">
+        <div class="sensor-title">Sensor 4 &amp; 5: Cloud VPC Mirroring &amp; Host HIDS/EDR Agents</div>
+        <p style="font-size: 13px; color: #cbd5e1;"><strong>Placement:</strong> Wazuh HIDS &amp; CrowdStrike EDR on all VMs/hosts; VPC Traffic Mirroring on Cloud ALB ENIs.</p>
+        <p style="font-size: 12px; color: #94a3b8; margin-top: 4px;"><strong>Justification:</strong> Provides process-tree tracking, system call monitoring, and File Integrity Monitoring (FIM) inside decrypted TLS application contexts.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-code" style="color: #34d399;"></i> Active Intrusion Prevention Signature Sample</div>
+      <div class="code-block">
+# Suricata Rule: Drop Lateral SMB PsExec Probes across Hybrid Transit
+drop smb $ONPREM_CORP_NET any -> $CLOUD_VPC_NET 445 (
+    msg:"SEC-HYBRID-IPS: Unauthorized Lateral PsExec/SMB Session to Cloud Subnet";
+    flow:to_server,established;
+    content:"|ff|SMB"; depth:4;
+    content:"\PIPE\psexecsvc"; nocase;
+    metadata:mitre_attack_id T1021.002, mitre_technique_name "SMB/Windows Admin Shares";
+    sid:1000002; rev:1;
+)
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: MALWARE DEFENSE & SANDBOXING -->
+  <div id="tab-malware" class="tab-content">
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-laptop-code" style="color: #3b82f6;"></i> Endpoint Protection (EDR)</div>
+        <ul style="font-size: 13px; color: #cbd5e1; padding-left: 18px; line-height: 1.8;">
+          <li>Behavioral heuristics monitor process execution trees.</li>
+          <li>Kills unauthorized <code>powershell.exe</code> or <code>cmd.exe</code> spawned from Office files.</li>
+          <li>Memory Exploit Guard blocks LSASS credential harvesting (<code>T1003.001</code>).</li>
+          <li>Instant host network isolation at NDIS adapter level.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-envelope-circle-check" style="color: #10b981;"></i> Email Security Gateway</div>
+        <ul style="font-size: 13px; color: #cbd5e1; padding-left: 18px; line-height: 1.8;">
+          <li>Enforces <code>DMARC: p=reject</code>, DKIM, and SPF lookups.</li>
+          <li>Content Disarm &amp; Reconstruction (CDR) removes active VBA macros from attachments.</li>
+          <li>Time-of-Click dynamic URL inspection and browser isolation.</li>
+          <li>Reputation feed blocks newly registered domains (&lt; 24h).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-box-open" style="color: #f59e0b;"></i> Zero-Day Sandboxing</div>
+        <ul style="font-size: 13px; color: #cbd5e1; padding-left: 18px; line-height: 1.8;">
+          <li>Isolated bare-metal hypervisor cluster for detonation.</li>
+          <li>Anti-evasion: Emulates mouse curves and accelerates sleep loops.</li>
+          <li>Automated IOC extraction (hashes, Mutex, C2 IPs).</li>
+          <li>Pushes IOCs to firewalls &amp; EDR in &lt; 60 seconds.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: RISK ASSESSMENT TABLE -->
+  <div id="tab-risk" class="tab-content">
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Risk Assessment &amp; Threat Mitigation Matrix</div>
+      <p style="font-size: 13px; color: #94a3b8; margin-bottom: 16px;">
+        Risk Score formula: $\text{Risk} = \text{Likelihood (1-5)} \times \text{Impact (1-5)}$ (Max: 25).
+      </p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Threat ID</th>
+              <th>Threat Scenario</th>
+              <th>MITRE ATT&amp;CK</th>
+              <th>Likelihood</th>
+              <th>Impact</th>
+              <th>Initial Risk</th>
+              <th>Layered Mitigation Controls</th>
+              <th>Residual Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>THREAT-01</strong></td>
+              <td><strong>DMZ Web App Supply Chain Exploit</strong><br>Log4j / RCE vulnerability provides shell on reverse proxy.</td>
+              <td><code>T1190</code><br><code>T1059</code></td>
+              <td>4</td>
+              <td>5</td>
+              <td><span class="badge red">20 (Critical)</span></td>
+              <td>1. Inline Edge NIPS drops JNDI payload.<br>2. Cloud WAF header inspection.<br>3. Rule <code>INT-02</code> denies DMZ to DB route.<br>4. Wazuh HIDS detects shell spawns.</td>
+              <td><span class="badge green">6 (Low)</span></td>
+            </tr>
+            <tr>
+              <td><strong>THREAT-02</strong></td>
+              <td><strong>Hybrid Pivot &amp; Lateral Movement</strong><br>Compromised on-prem PC pivots over VPN to cloud VPC.</td>
+              <td><code>T1021.002</code><br><code>T1078</code></td>
+              <td>4</td>
+              <td>5</td>
+              <td><span class="badge red">20 (Critical)</span></td>
+              <td>1. Corporate LAN has no route to Cloud VPC.<br>2. Transit IPS drops SMB named pipes.<br>3. Cloud SG restricts SSH/RDP to Bastion only.</td>
+              <td><span class="badge green">4 (Low)</span></td>
+            </tr>
+            <tr>
+              <td><strong>THREAT-03</strong></td>
+              <td><strong>Zero-Day Ransomware Outbreak</strong><br>Novel fileless or unknown hash payload evades static AV.</td>
+              <td><code>T1486</code><br><code>T1048</code></td>
+              <td>3</td>
+              <td>5</td>
+              <td><span class="badge red">15 (High)</span></td>
+              <td>1. Dynamic sandbox detects encryption loop.<br>2. EDR behavioral heuristic kills process tree.<br>3. Auto host isolation.<br>4. Immutable backups.</td>
+              <td><span class="badge green">5 (Low)</span></td>
+            </tr>
+            <tr>
+              <td><strong>THREAT-04</strong></td>
+              <td><strong>Phishing Campaign with Macro Doc</strong><br>Targeted invoice attachment delivering Trojan.</td>
+              <td><code>T1566.001</code><br><code>T1204.002</code></td>
+              <td>5</td>
+              <td>4</td>
+              <td><span class="badge red">20 (Critical)</span></td>
+              <td>1. SEG enforces DMARC reject.<br>2. CDR strips active macros before inbox.<br>3. EDR ASR blocks Office child processes.</td>
+              <td><span class="badge green">3 (Very Low)</span></td>
+            </tr>
+            <tr>
+              <td><strong>THREAT-05</strong></td>
+              <td><strong>Cloud IAM Credential Exfiltration</strong><br>SSRF vulnerability steals IAM instance metadata.</td>
+              <td><code>T1552.005</code><br><code>T1530</code></td>
+              <td>4</td>
+              <td>5</td>
+              <td><span class="badge red">20 (Critical)</span></td>
+              <td>1. IMDSv2 enforced with hop-limit = 1.<br>2. Cloud NAT proxy restricts outbound domains.<br>3. CloudTrail / GuardDuty detects anomalous API calls.</td>
+              <td><span class="badge green">4 (Low)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+      if (targetBtn) targetBtn.classList.add('active');
+      
+      const targetContent = document.getElementById(tabId);
+      if (targetContent) targetContent.classList.add('active');
+    }
+  </script>
+</body>
+</html>
